@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>登录 · 太阳系探索</title>
+  <link rel="stylesheet" href="/static/auth.css" />
+</head>
+<body>
+  <div class="auth-space" aria-hidden="true">
+    <div class="auth-stars"></div>
+    <div class="auth-glow auth-glow-one"></div>
+    <div class="auth-glow auth-glow-two"></div>
+    <div class="auth-planet"></div>
+  </div>
+
+  <main class="auth-shell">
+    <section class="auth-card">
+      <header class="auth-head">
+        <p class="kicker">SOLAR SYSTEM EXPLORER</p>
+        <h1>进入太阳系</h1>
+        <p class="auth-sub">请先登录或注册，才能进入 3D 太阳系探索空间。</p>
+      </header>
+
+      <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+        <button type="button" class="active" data-mode="login" role="tab" aria-selected="true">登录</button>
+        <button type="button" data-mode="register" role="tab" aria-selected="false">注册</button>
+      </div>
+
+      <form id="auth-form" novalidate>
+        <label class="auth-field">
+          <span>用户名</span>
+          <input
+            id="auth-username"
+            type="text"
+            name="username"
+            autocomplete="username"
+            maxlength="20"
+            placeholder="2-20 位字母、数字或中文"
+            required
+          />
+        </label>
+
+        <label class="auth-field">
+          <span>密码</span>
+          <input
+            id="auth-password"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            maxlength="72"
+            placeholder="至少 6 位"
+            required
+          />
+        </label>
+
+        <label class="auth-field hidden" id="confirm-wrap">
+          <span>确认密码</span>
+          <input
+            id="auth-confirm"
+            type="password"
+            name="confirm"
+            autocomplete="new-password"
+            maxlength="72"
+            placeholder="再输入一次密码"
+          />
+        </label>
+
+        <p id="auth-error" class="auth-error hidden" role="alert"></p>
+
+        <button id="auth-submit" type="submit">登录并进入</button>
+      </form>
+
+      <p class="auth-foot">首次使用？切换到「注册」创建账号，登录状态会保存在当前浏览器。</p>
+    </section>
+    <p class="auth-copy">A JOURNEY THROUGH THE SOLAR SYSTEM</p>
+  </main>
+
+  <script src="/static/auth.js"></script>
+</body>
+</html>

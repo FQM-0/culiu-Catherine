@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>太阳系探索 · Solar System</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div id="scene"></div>
+  <div id="moon-labels"></div>
+
+  <div id="user-badge">
+    <span class="user-avatar">{{ username[:1] }}</span>
+    <span class="user-name">{{ username }}</span>
+    <button id="admin-unlock-btn" type="button" title="输入密钥解锁全部内容">密钥</button>
+    <button id="logout-btn" type="button">退出</button>
+  </div>
+
+  <div id="search">
+    <form id="search-form" autocomplete="off">
+      <input
+        id="search-input"
+        type="text"
+        placeholder="问点什么… 宇宙、地球，或者任何问题"
+        aria-label="向 AI 提问"
+      />
+      <button type="submit" id="search-submit">提问</button>
+    </form>
+    <section id="answer-panel" class="hidden" aria-live="polite">
+      <button id="answer-close" type="button" aria-label="关闭">×</button>
+      <div id="answer-log"></div>
+    </section>
+  </div>
+
+  <aside id="info-panel" aria-label="天体参数档案">
+    <div id="quiz-widget">
+      <div id="level-widget">
+        <div class="level-head">
+          <span>探索等级</span>
+          <strong id="level-name">Lv.1 太阳系探索者</strong>
+        </div>
+        <div class="level-bar"><span id="level-fill"></span></div>
+        <p id="level-progress">已通过 0/5 套 · 每套 10 分，答对 7 分（70%）通过</p>
+        <button id="quiz-set-start" type="button">开始 10 题考核</button>
+      </div>
+      <div class="quiz-actions">
+        <button id="quiz-start" type="button">知识问答<em>单题练习</em></button>
+        <button id="quiz-refresh" type="button">在线生成</button>
+      </div>
+      <div id="quiz-card" class="hidden">
+        <div class="quiz-head">
+          <span id="quiz-topic">主题 · 太阳</span>
+          <button id="quiz-close" type="button" aria-label="关闭">×</button>
+        </div>
+        <p id="quiz-question"></p>
+        <div id="quiz-options"></div>
+        <p id="quiz-feedback" class="hidden"></p>
+        <button id="quiz-next" class="hidden" type="button">下一题</button>
+      </div>
+    </div>
+    <div id="panel-body"></div>
+    <button id="daylight-toggle" type="button">日照模块<em>一天与一年</em></button>
+    <button id="constellation-toggle" type="button">星座图鉴<em>全部 88 个</em></button>
+    <button id="unknown-universe-toggle" class="hidden" type="button">去探索未知宇宙<em>星云 · 星系 · 黑洞 · 恒星</em></button>
+  </aside>
+
+  <section id="daylight-modal" class="hidden" aria-label="行星日照模块">
+    <button id="daylight-close" type="button" aria-label="关闭">×</button>
+    <div class="daylight-head">
+      <p class="kicker">DAYLIGHT PROFILE</p>
+      <h3 id="daylight-title">地球 · 日照档案</h3>
+      <p id="daylight-sub">参考纬度下的一天日照时长与全年变化</p>
+    </div>
+    <div id="daylight-content">
+      <div class="daylight-stats">
+        <div>
+          <span>太阳日（一昼夜）</span>
+          <strong id="daylight-day">24.0 h</strong>
+          <em id="daylight-day-note">标准 24 小时</em>
+        </div>
+        <div>
+          <span>自转周期（恒星日）</span>
+          <strong id="daylight-sidereal">23.93 h</strong>
+        </div>
+        <div>
+          <span>轴倾角</span>
+          <strong id="daylight-tilt">23.44°</strong>
+        </div>
+        <div>
+          <span>公转周期</span>
+          <strong id="daylight-period">365.26 天</strong>
+        </div>
+      </div>
+      <div class="daylight-lat">
+        <label for="daylight-lat">参考纬度 <output id="daylight-lat-label">40°N</output></label>
+        <input id="daylight-lat" type="range" min="-90" max="90" step="1" value="40" />
+      </div>
+      <div id="daylight-seasons"></div>
+      <div id="daylight-chart"></div>
+      <p class="daylight-note">按自转轴倾角、参考纬度与太阳日计算；轨道按圆轨道近似，未考虑大气折射。</p>
+    </div>
+    <p id="daylight-empty" class="daylight-empty hidden">
+      日照模块只对行星开放。请先在底部选择水星到海王星中的一颗行星，再查看它的一天与全年日照。
+    </p>
+  </section>
+
+  <section id="constellation-picker" class="hidden" aria-label="星座图鉴">
+    <button id="constellation-close" type="button" aria-label="关闭">×</button>
+    <div class="con-head">
+      <p class="kicker">CONSTELLATION ATLAS</p>
+      <h3>星座图鉴 <span>88 个 IAU 星座</span></h3>
+    </div>
+    <div class="con-controls">
+      <input
+        id="constellation-search"
+        type="search"
+        placeholder="搜索星座：猎户座 / Orion / Ori"
+        autocomplete="off"
+      />
+      <div class="con-tabs">
+        <button type="button" class="active" data-tab="all">全部 88</button>
+        <button type="button" data-tab="zodiac">黄道十二宫</button>
+      </div>
+    </div>
+    <div id="constellation-grid" class="con-grid"></div>
+  </section>
+
+  <section id="blackhole-picker" class="hidden" aria-label="黑洞库">
+    <button id="blackhole-close" type="button" aria-label="关闭">×</button>
+    <div class="con-head">
+      <p class="kicker">BLACK HOLE CATALOG</p>
+      <h3>黑洞库 <span>11 个代表性黑洞</span></h3>
+    </div>
+    <div class="con-controls">
+      <input
+        id="blackhole-search"
+        type="search"
+        placeholder="搜索黑洞：人马座 A* / M87* / 天鹅座 X-1"
+        autocomplete="off"
+      />
+      <div class="con-tabs bh-tabs">
+        <button type="button" class="active" data-tab="all">全部</button>
+        <button type="button" data-tab="supermassive">超大质量</button>
+        <button type="button" data-tab="stellar">恒星级</button>
+        <button type="button" data-tab="intermediate">中等质量</button>
+      </div>
+    </div>
+    <div id="blackhole-grid" class="bh-grid"></div>
+  </section>
+
+  <section id="star-picker" class="hidden" aria-label="恒星库">
+    <button id="star-close" type="button" aria-label="关闭">×</button>
+    <div class="con-head">
+      <p class="kicker">STAR CATALOG</p>
+      <h3>恒星库 <span>20 颗著名恒星</span></h3>
+    </div>
+    <div class="con-controls">
+      <input
+        id="star-search"
+        type="search"
+        placeholder="搜索恒星：太阳 / 天狼星 / 参宿四 / 织女星"
+        autocomplete="off"
+      />
+      <div class="con-tabs star-tabs">
+        <button type="button" class="active" data-tab="all">全部</button>
+        <button type="button" data-tab="nearby">近邻恒星</button>
+        <button type="button" data-tab="giant">巨星</button>
+        <button type="button" data-tab="supergiant">超巨星</button>
+        <button type="button" data-tab="special">特殊</button>
+      </div>
+    </div>
+    <div id="star-grid" class="star-grid"></div>
+  </section>
+
+  <section id="unknown-picker" class="hidden" aria-label="未知宇宙">
+    <button id="unknown-close" type="button" aria-label="关闭">×</button>
+    <div class="con-head">
+      <p class="kicker">UNKNOWN UNIVERSE</p>
+      <h3>未知宇宙 <span>星云 · 星系 · 黑洞 · 恒星</span></h3>
+    </div>
+    <div class="con-controls">
+      <div class="con-tabs unknown-tabs">
+        <button type="button" class="active" data-tab="nebula">星云</button>
+        <button type="button" data-tab="galaxy">星系</button>
+        <button type="button" data-tab="blackhole">黑洞</button>
+        <button type="button" data-tab="star">恒星</button>
+        <button type="button" data-tab="constellation">星座</button>
+      </div>
+    </div>
+    <div id="unknown-grid" class="unknown-grid"></div>
+  </section>
+
+  <section id="admin-modal" class="hidden" aria-label="密钥解锁">
+    <button id="admin-close" type="button" aria-label="关闭">×</button>
+    <div class="admin-head">
+      <p class="kicker">ADMIN ACCESS</p>
+      <h3>输入探索密钥</h3>
+      <p>输入正确密钥后，可以直接解锁全部星云、星系、黑洞、恒星和星座。</p>
+    </div>
+    <form id="admin-form">
+      <input
+        id="admin-password"
+        type="password"
+        inputmode="numeric"
+        autocomplete="off"
+        placeholder="输入密钥"
+        aria-label="探索密钥"
+      />
+      <p id="admin-error" class="hidden" role="alert"></p>
+      <button id="admin-submit" type="submit">解锁全部内容</button>
+    </form>
+  </section>
+
+  <div id="zodiac-hud" class="hidden" aria-live="polite">
+    <span id="zodiac-hud-glyph">♒</span>
+    <div>
+      <strong>黄道十二宫</strong>
+      <em id="zodiac-hud-name">水瓶座</em>
+    </div>
+  </div>
+
+  <div id="moon-dock" aria-label="卫星选择"></div>
+  <nav id="planet-dock" aria-label="天体选择">
+    <div id="dock-scroll"></div>
+  </nav>
+
+  <div id="loading">
+    <div class="loader-ring"></div>
+    <p>正在加载天体数据…</p>
+  </div>
+
+  <script src="/static/data/constellations.js"></script>
+  <script src="/static/lib/three.min.js"></script>
+  <script src="/static/lib/OrbitControls.js"></script>
+  <script src="/static/script.js"></script>
+</body>
+</html>
